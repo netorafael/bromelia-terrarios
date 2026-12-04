@@ -9,32 +9,49 @@ import {
   Menu,
   X,
   LogOut,
-} from 'lucide-react';
-import type { UserRole } from '../App';
+  Wrench,
+} from "lucide-react"
+import { useState } from "react"
+import type { UserRole } from "../App"
+import ConfirmDialog from "./ConfirmDialog"
+import ThemeSwitch from "./ThemeSwitch"
 
 const navItems = [
-  { id: 'dashboard', label: 'Visão Geral', icon: LayoutDashboard },
-  { id: 'inventory', label: 'Estoque', icon: Package },
-  { id: 'sales', label: 'Vendas', icon: ShoppingCart },
-  { id: 'analytics', label: 'Análises', icon: BarChart3 },
-  { id: 'weekly-report', label: 'Relatório semanal', icon: FileBarChart },
-  { id: 'settings', label: 'Configurações', icon: Settings },
-];
+  { id: "dashboard", label: "Visão Geral", icon: LayoutDashboard },
+  { id: "inventory", label: "Estoque", icon: Package },
+  { id: "sales", label: "Vendas", icon: ShoppingCart },
+  { id: "maintenance", label: "Manutenção", icon: Wrench },
+  { id: "analytics", label: "Análises", icon: BarChart3 },
+  { id: "weekly-report", label: "Relatório semanal", icon: FileBarChart },
+  { id: "settings", label: "Configurações", icon: Settings },
+]
 
 interface SidebarProps {
-  activeView: string;
-  role: UserRole;
-  setActiveView: (view: string) => void;
-  mobileOpen: boolean;
-  setMobileOpen: (open: boolean) => void;
-  onLogout: () => void;
+  activeView: string
+  role: UserRole
+  setActiveView: (view: string) => void
+  mobileOpen: boolean
+  setMobileOpen: (open: boolean) => void
+  onLogout: () => void
+  darkMode: boolean
+  onDarkModeChange: (enabled: boolean) => void
 }
 
-export default function Sidebar({ activeView, role, setActiveView, mobileOpen, setMobileOpen, onLogout }: SidebarProps) {
+export default function Sidebar({
+  activeView,
+  role,
+  setActiveView,
+  mobileOpen,
+  setMobileOpen,
+  onLogout,
+  darkMode,
+  onDarkModeChange,
+}: SidebarProps) {
+  const [confirmLogout, setConfirmLogout] = useState(false)
   const handleNav = (id: string) => {
-    setActiveView(id);
-    setMobileOpen(false);
-  };
+    setActiveView(id)
+    setMobileOpen(false)
+  }
 
   return (
     <>
@@ -47,49 +64,56 @@ export default function Sidebar({ activeView, role, setActiveView, mobileOpen, s
 
       <aside
         className={`
+          liquid-sidebar
           fixed top-0 left-0 h-full z-50 flex flex-col
           w-64 transition-transform duration-300 ease-out
           md:translate-x-0
-          ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}
+          ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
         `}
         style={{
-          background: 'rgba(253, 241, 238, 0.92)',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
-          borderRight: '1px solid rgba(252, 211, 217, 0.5)',
+          background: "var(--app-sidebar)",
+          borderRight: "1px solid var(--app-border)",
         }}
       >
         {/* Logo */}
-        <div className="flex items-center gap-3 px-6 py-6 border-b" style={{ borderColor: 'rgba(252, 211, 217, 0.4)' }}>
+        <div
+          className="flex items-center gap-3 px-6 py-6 border-b"
+          style={{ borderColor: "rgba(252, 211, 217, 0.4)" }}
+        >
           <div
             className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
-            style={{ background: 'linear-gradient(135deg, #E28B9B, #D66D81)' }}
+            style={{ background: "linear-gradient(135deg, #E28B9B, #D66D81)" }}
           >
             <Leaf size={18} color="white" strokeWidth={2} />
           </div>
           <div>
-            <div className="font-semibold text-sm leading-tight" style={{ fontFamily: 'var(--font-display)', color: '#1C1C1E' }}>
+            <div
+              className="font-semibold text-sm leading-tight"
+              style={{ fontFamily: "var(--font-display)", color: "#1C1C1E" }}
+            >
               Bromélia
             </div>
-            <div className="text-xs" style={{ color: '#A0A0A3' }}>Terrários</div>
+            <div className="text-xs" style={{ color: "#59595D" }}>
+              Terrários
+            </div>
           </div>
           <button
             className="ml-auto md:hidden p-1 rounded-lg hover:bg-pink-100 transition-colors"
             onClick={() => setMobileOpen(false)}
           >
-            <X size={16} style={{ color: '#6B6B6E' }} />
+            <X size={16} style={{ color: "#454549" }} />
           </button>
         </div>
 
         {/* Botão PDV destacado */}
         <div className="px-4 py-4 pb-3">
           <button
-            onClick={() => handleNav('sales')}
+            onClick={() => handleNav("sales")}
             className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold transition-all duration-150 hover:opacity-90 active:scale-95"
             style={{
-              background: 'linear-gradient(135deg, #E28B9B, #D66D81)',
-              color: 'white',
-              boxShadow: '0 4px 16px rgba(214, 109, 129, 0.35)',
+              background: "linear-gradient(135deg, #E28B9B, #D66D81)",
+              color: "white",
+              boxShadow: "0 4px 16px rgba(214, 109, 129, 0.35)",
             }}
           >
             <ShoppingCart size={16} />
@@ -99,52 +123,76 @@ export default function Sidebar({ activeView, role, setActiveView, mobileOpen, s
 
         {/* Nav */}
         <nav className="flex-1 px-4 py-2 space-y-1 overflow-y-auto">
-          {navItems.filter(({ id }) => role === 'admin' || id === 'sales').map(({ id, label, icon: Icon }) => {
-            const active = activeView === id;
-            return (
-              <button
-                key={id}
-                onClick={() => handleNav(id)}
-                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-150 text-left"
-                style={{
-                  background: active ? '#F9E8EC' : 'transparent',
-                  color: active ? '#D66D81' : '#6B6B6E',
-                  fontWeight: active ? 500 : 400,
-                }}
-              >
-                <Icon size={18} strokeWidth={active ? 2 : 1.5} />
-                {label}
-              </button>
-            );
-          })}
+          {navItems
+            .filter(({ id }) => role === "admin" || id === "sales")
+            .map(({ id, label, icon: Icon }) => {
+              const active = activeView === id
+              return (
+                <button
+                  key={id}
+                  onClick={() => handleNav(id)}
+                  className="liquid-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-150 text-left"
+                  data-active={active}
+                  style={{
+                    background: active ? "#F9E8EC" : "transparent",
+                    color: active ? "#D66D81" : "#454549",
+                    fontWeight: active ? 500 : 400,
+                  }}
+                >
+                  <Icon size={18} strokeWidth={active ? 2 : 1.5} />
+                  {label}
+                </button>
+              )
+            })}
         </nav>
 
         {/* Footer */}
-        <div className="px-4 py-5 border-t space-y-3" style={{ borderColor: 'rgba(252, 211, 217, 0.4)' }}>
+        <div
+          className="px-4 py-5 border-t space-y-3"
+          style={{ borderColor: "rgba(252, 211, 217, 0.4)" }}
+        >
           <div className="flex items-center gap-3 px-2">
             <div
               className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold flex-shrink-0"
-              style={{ background: '#FDE0E2', color: '#D66D81' }}
+              style={{ background: "#FDE0E2", color: "#D66D81" }}
             >
               AD
             </div>
             <div className="flex-1 min-w-0">
-              <div className="text-sm font-medium" style={{ color: '#1C1C1E' }}>{role === 'admin' ? 'Administrador' : 'Vendedor'}</div>
-              <div className="text-xs truncate" style={{ color: '#A0A0A3' }}>Loja Principal</div>
+              <div className="text-sm font-medium" style={{ color: "#1C1C1E" }}>
+                {role === "admin" ? "Administrador" : "Vendedor"}
+              </div>
+              <div className="text-xs truncate" style={{ color: "#59595D" }}>
+                Loja Principal
+              </div>
             </div>
           </div>
+          <ThemeSwitch
+            darkMode={darkMode}
+            onToggle={() => onDarkModeChange(!darkMode)}
+            className="px-2"
+          />
           <button
-            onClick={onLogout}
+            onClick={() => setConfirmLogout(true)}
             className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-sm transition-colors hover:bg-pink-50"
-            style={{ color: '#A0A0A3' }}
+            style={{ color: "#59595D" }}
           >
             <LogOut size={15} />
             Sair
           </button>
         </div>
       </aside>
+      {confirmLogout && (
+        <ConfirmDialog
+          title="Sair da conta?"
+          message="Você precisará entrar novamente para acessar a loja."
+          confirmLabel="Sair"
+          onCancel={() => setConfirmLogout(false)}
+          onConfirm={onLogout}
+        />
+      )}
     </>
-  );
+  )
 }
 
 export function MobileTopBar({
@@ -152,30 +200,31 @@ export function MobileTopBar({
   onMenuClick,
   onPdv,
 }: {
-  activeView: string;
-  onMenuClick: () => void;
-  onPdv: () => void;
+  activeView: string
+  onMenuClick: () => void
+  onPdv: () => void
 }) {
   return (
     <header
-      className="fixed top-0 left-0 right-0 z-30 flex items-center gap-3 px-4 py-3 md:hidden"
+      className="liquid-mobile-bar fixed top-2 left-3 right-3 z-30 flex items-center gap-3 px-3 py-2.5 rounded-2xl md:hidden"
       style={{
-        background: 'rgba(253, 241, 238, 0.92)',
-        backdropFilter: 'blur(20px)',
-        WebkitBackdropFilter: 'blur(20px)',
-        borderBottom: '1px solid rgba(252, 211, 217, 0.4)',
+        background: "var(--app-sidebar)",
+        border: "1px solid var(--app-border)",
       }}
     >
       <button
         onClick={onMenuClick}
         className="p-2 rounded-xl"
-        style={{ background: '#FDE0E2' }}
+        style={{ background: "#FDE0E2" }}
       >
-        <Menu size={18} style={{ color: '#D66D81' }} />
+        <Menu size={18} style={{ color: "#D66D81" }} />
       </button>
       <div className="flex items-center gap-2 flex-1">
-        <Leaf size={16} style={{ color: '#D66D81' }} />
-        <span className="font-semibold text-sm" style={{ fontFamily: 'var(--font-display)', color: '#1C1C1E' }}>
+        <Leaf size={16} style={{ color: "#D66D81" }} />
+        <span
+          className="font-semibold text-sm"
+          style={{ fontFamily: "var(--font-display)", color: "#1C1C1E" }}
+        >
           Bromélia Terrários
         </span>
       </div>
@@ -183,11 +232,14 @@ export function MobileTopBar({
       <button
         onClick={onPdv}
         className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold"
-        style={{ background: 'linear-gradient(135deg, #E28B9B, #D66D81)', color: 'white' }}
+        style={{
+          background: "linear-gradient(135deg, #E28B9B, #D66D81)",
+          color: "white",
+        }}
       >
         <ShoppingCart size={13} />
         Caixa
       </button>
     </header>
-  );
+  )
 }
