@@ -56,10 +56,11 @@ html, body {
   --app-focus-ring: rgba(214, 109, 129, 0.10);
   --app-table-header: #FEF0F2;
   --app-table-hover: #FEF0F2;
-  --app-revenue-start: #D66D81;
-  --app-revenue-mid: #E28B9B;
-  --app-revenue-highlight: #FFFFFF;
-  --app-revenue-glow: rgba(255, 255, 255, 0.3);
+  --app-revenue-start: #FDE0E2;
+  --app-revenue-text: #6B2739;
+  --app-revenue-icon-bg: rgba(162, 70, 91, 0.1);
+  --app-revenue-badge-bg: rgba(162, 70, 91, 0.12);
+  --app-chart-investment: #A2465B;
 }
 
 :root[data-theme='dark'] {
@@ -76,15 +77,16 @@ html, body {
   --app-text-subtle: #8B95A4;
   --app-table-header: #1E232D;
   --app-table-hover: #1E232D;
+  --app-chart-investment: #F29BB0;
   --app-accent: #F29BB0;
   --app-accent-action: #B94965;
   --app-accent-soft: rgba(224, 108, 136, 0.16);
   --app-accent-border: rgba(224, 108, 136, 0.32);
   --app-focus-ring: rgba(224, 108, 136, 0.25);
-  --app-revenue-start: #96384F;
-  --app-revenue-mid: #B94965;
-  --app-revenue-highlight: #171A21;
-  --app-revenue-glow: rgba(255, 255, 255, 0.08);
+  --app-revenue-start: #49363D;
+  --app-revenue-text: #F3F4F6;
+  --app-revenue-icon-bg: rgba(224, 108, 136, 0.16);
+  --app-revenue-badge-bg: rgba(224, 108, 136, 0.2);
 }
 
 :root[data-theme='dark'] body {
@@ -344,20 +346,9 @@ html, body {
 }
 
 .app-shell main .kpi-featured {
-  background:
-    radial-gradient(
-      ellipse at top left,
-      var(--app-revenue-glow) 0%,
-      transparent 48%
-    ),
-    linear-gradient(
-      115deg,
-      var(--app-revenue-start, #D66D81) 0%,
-      var(--app-revenue-mid, #E28B9B) 78%,
-      var(--app-revenue-highlight) 100%
-    ) !important;
+  background: var(--app-revenue-start) !important;
   border: 1px solid var(--app-card-border) !important;
-  box-shadow: 0 8px 24px rgba(214, 109, 129, 0.18) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
 }
 
 main .rounded-2xl {

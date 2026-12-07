@@ -134,15 +134,17 @@ export default function App() {
         ) : (
           <Sales
             isAdmin={false}
+            darkMode={darkMode}
             onViewHistory={() => setActiveView("sales-history")}
           />
         )
       case "inventory":
         return role === "admin" ? (
-          <Estoque />
+          <Estoque darkMode={darkMode} />
         ) : (
           <Sales
             isAdmin={false}
+            darkMode={darkMode}
             onViewHistory={() => setActiveView("sales-history")}
           />
         )
@@ -150,6 +152,7 @@ export default function App() {
         return (
           <Sales
             isAdmin={role === "admin"}
+            darkMode={darkMode}
             onViewHistory={() => setActiveView("sales-history")}
             maintenance={checkoutMaintenance}
             onBackToMaintenance={() => {
@@ -164,6 +167,7 @@ export default function App() {
         ) : (
           <Sales
             isAdmin={false}
+            darkMode={darkMode}
             onViewHistory={() => setActiveView("sales-history")}
           />
         )
@@ -171,6 +175,7 @@ export default function App() {
         return (
           <Maintenance
             isAdmin={role === "admin"}
+            darkMode={darkMode}
             onSendToCheckout={(order) => {
               setCheckoutMaintenance(order)
               setActiveView("sales")
@@ -183,6 +188,7 @@ export default function App() {
         ) : (
           <Sales
             isAdmin={false}
+            darkMode={darkMode}
             onViewHistory={() => setActiveView("sales-history")}
           />
         )
@@ -195,6 +201,7 @@ export default function App() {
         ) : (
           <Sales
             isAdmin={false}
+            darkMode={darkMode}
             onViewHistory={() => setActiveView("sales-history")}
           />
         )
@@ -204,6 +211,7 @@ export default function App() {
         ) : (
           <Sales
             isAdmin={false}
+            darkMode={darkMode}
             onViewHistory={() => setActiveView("sales-history")}
           />
         )

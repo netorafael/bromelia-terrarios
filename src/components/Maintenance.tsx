@@ -137,11 +137,14 @@ interface MaintenanceProps {
   onSendToCheckout: (order: MaintenanceOrder) => void
 
   isAdmin: boolean
+
+  darkMode: boolean
 }
 
 export default function Maintenance({
   onSendToCheckout,
   isAdmin,
+  darkMode,
 }: MaintenanceProps) {
   const [orders, setOrders] = useState<MaintenanceOrder[]>([])
 
@@ -657,11 +660,17 @@ export default function Maintenance({
                       order.image_url,
                       order.terrarium,
                       "",
-                      botanicalPlaceholder("#FDF4F6"),
+                      botanicalPlaceholder(
+                        darkMode ? "#1E232D" : "#FDF4F6",
+                        darkMode,
+                      ),
+                      darkMode ? "#1E232D" : "#FDF4F6",
                     )}
                     alt=""
                     className="w-20 h-20 rounded-2xl object-cover flex-shrink-0"
-                    style={{ background: "#FDF4F6" }}
+                    style={{
+                      background: darkMode ? "#1E232D" : "#FDF4F6",
+                    }}
                   />
                   <div className="flex-1 min-w-[180px]">
                     <div

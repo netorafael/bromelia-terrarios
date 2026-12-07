@@ -48,6 +48,7 @@ interface CartItem {
 
 interface SalesProps {
   isAdmin: boolean
+  darkMode: boolean
   onViewHistory: () => void
   maintenance?: MaintenanceOrder | null
   onBackToMaintenance?: () => void
@@ -57,6 +58,7 @@ type PastDraftItem = { id: string productId: string quantity: string }
 
 export default function Sales({
   isAdmin,
+  darkMode,
   onViewHistory,
   maintenance = null,
   onBackToMaintenance,
@@ -501,13 +503,29 @@ export default function Sales({
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium"
               style={{
                 background:
-                  mostrarFiltros || filtroCategoria ? "#F9E8EC" : "white",
+                  mostrarFiltros || filtroCategoria
+                    ? darkMode
+                      ? "var(--app-accent-soft)"
+                      : "#F9E8EC"
+                    : darkMode
+                      ? "var(--app-input)"
+                      : "white",
                 border:
                   mostrarFiltros || filtroCategoria
-                    ? "1.5px solid #D66D81"
-                    : "1px solid rgba(252,211,217,0.5)",
+                    ? darkMode
+                      ? "1.5px solid var(--app-accent-border)"
+                      : "1.5px solid #D66D81"
+                    : darkMode
+                      ? "1px solid var(--app-border)"
+                      : "1px solid rgba(252,211,217,0.5)",
                 color:
-                  mostrarFiltros || filtroCategoria ? "#D66D81" : "#454549",
+                  mostrarFiltros || filtroCategoria
+                    ? darkMode
+                      ? "var(--app-accent)"
+                      : "#D66D81"
+                    : darkMode
+                      ? "var(--app-text-muted)"
+                      : "#454549",
               }}
             >
               <span className="hidden sm:inline">Filtros</span>
@@ -617,15 +635,22 @@ export default function Sales({
                           product.image_url,
                           product.name,
                           product.categories?.name,
+                          undefined,
+                          darkMode ? "#1E232D" : "#FDF4F6",
+                          darkMode,
                         )}
                         alt={product.name}
                         className="w-full h-28 object-cover"
-                        style={{ background: "#FDE0E2" }}
+                        style={{
+                          background: darkMode ? "#1E232D" : "#FDE0E2",
+                        }}
                         onError={(event) => {
                           event.currentTarget.onerror = null
                           event.currentTarget.src = productPlaceholder(
                             product.name,
                             product.categories?.name,
+                            darkMode ? "#1E232D" : "#FDF4F6",
+                            darkMode,
                           )
                         }}
                       />

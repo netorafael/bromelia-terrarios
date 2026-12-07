@@ -27,24 +27,19 @@ import { supabase } from "../lib/supabase"
 
 function MetricCard({
   label,
-
   value,
-
   change,
   positive,
   icon: Icon,
-  highlighted,
+  accent = false,
   onClick,
 }: {
   label: string
-
   value: string
-
   change: string
-
   positive: boolean
   icon: React.ElementType
-  highlighted?: boolean
+  accent?: boolean
   onClick?: () => void
 }) {
   const isInteractive = Boolean(onClick)
@@ -62,15 +57,19 @@ function MetricCard({
         }
       }}
       className={`rounded-2xl p-5 flex flex-col gap-4 ${
-        highlighted ? "kpi-featured" : ""
+        accent ? "liquid-accent" : ""
       } ${isInteractive ? "liquid-interactive" : ""}`}
+      data-selected={accent ? "true" : undefined}
       style={{
-        background: "#FFFFFF",
-
-        border: "1px solid #E5E7EB",
-
-        boxShadow: "0 1px 2px rgba(15, 23, 42, 0.03)",
-
+        background: accent
+          ? "radial-gradient(circle at 50% 50%, #D66D81 0%, #DB788B 34%, #E9A0AD 68%, #F7D8DE 100%)"
+          : "#FFFFFF",
+        border: accent
+          ? "1px solid rgba(255, 255, 255, 0.48)"
+          : "1px solid #E5E7EB",
+        boxShadow: accent
+          ? "0 10px 26px rgba(214, 109, 129, 0.22)"
+          : "0 1px 2px rgba(15, 23, 42, 0.03)",
         cursor: isInteractive ? "pointer" : undefined,
       }}
     >
@@ -78,25 +77,24 @@ function MetricCard({
         <div
           className="w-10 h-10 rounded-xl flex items-center justify-center"
           style={{
-            background: highlighted ? "rgba(255, 255, 255, 0.2)" : "#FDE0E2",
+            background: accent ? "rgba(255, 255, 255, 0.18)" : "#FDE0E2",
           }}
         >
           <Icon
             size={18}
-            color={highlighted ? "#FFFFFF" : "#D66D81"}
+            color={accent ? "#FFFFFF" : "#D66D81"}
             strokeWidth={1.5}
           />
         </div>
         <div
           className="flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-lg"
           style={{
-            background: highlighted
-              ? "rgba(157, 70, 91, 0.34)"
+            background: accent
+              ? "var(--app-card)"
               : positive
                 ? "#F9E8EC"
                 : "#FDE0E2",
-
-            color: highlighted ? "#FFFFFF" : positive ? "#D66D81" : "#C94B5F",
+            color: accent ? "#D66D81" : positive ? "#D66D81" : "#C94B5F",
           }}
         >
           {positive ? <TrendingUp size={11} /> : <TrendingDown size={11} />}
@@ -108,8 +106,7 @@ function MetricCard({
           className="text-2xl font-semibold leading-tight"
           style={{
             fontFamily: "var(--font-display)",
-            color: highlighted ? "#FFFFFF" : "var(--app-text)",
-            fontVariantNumeric: "tabular-nums",
+            color: accent ? "#FFFFFF" : "#111827",
           }}
         >
           {value}
@@ -117,9 +114,7 @@ function MetricCard({
         <div
           className="text-xs mt-1"
           style={{
-            color: highlighted
-              ? "rgba(255, 255, 255, 0.9)"
-              : "var(--app-text-muted)",
+            color: accent ? "rgba(255, 255, 255, 0.82)" : "#6B7280",
           }}
         >
           {label}
@@ -159,7 +154,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
             style={{
               color:
                 entry.dataKey === "investimento"
-                  ? "#A2465B"
+                  ? "var(--app-chart-investment)"
                   : (entry.color ?? "#D66D81"),
             }}
           >
@@ -357,13 +352,15 @@ export default function Dashboard({
       )
 
       setCategoryData(
-        [...categoryTotals].map(([name, value], index) => ({
-          name,
-          value: totalCategoryItems
-            ? Math.round((value / totalCategoryItems) * 100)
-            : 0,
-          color: categoryColors[index % categoryColors.length],
-        })),
+        [...categoryTotals]
+          .map(([name, value], index) => ({
+            name,
+            value: totalCategoryItems
+              ? Math.round((value / totalCategoryItems) * 100)
+              : 0,
+            color: categoryColors[index % categoryColors.length],
+          }))
+          .sort((a, b) => b.value - a.value),
       )
 
       setVendasRecentes((sales ?? []).slice(0, 4).map((sale: any) => ({
@@ -448,7 +445,7 @@ export default function Dashboard({
           change="Ver detalhes"
           positive
           icon={DollarSign}
-          highlighted
+          accent
           onClick={onViewReport}
         />
         <MetricCard
@@ -572,7 +569,7 @@ export default function Dashboard({
               <div className="flex items-center gap-1.5">
                 <span
                   className="w-2 h-2 rounded-full"
-                  style={{ background: "#FCD3D9" }}
+                  style={{ background: "var(--app-chart-investment)" }}
                 />
                 <span style={{ color: "#59595D" }}>Investimento</span>
               </div>
@@ -609,7 +606,7 @@ export default function Dashboard({
                 <Bar
                   dataKey="investimento"
                   name="Investimento"
-                  fill="#FCD3D9"
+                  fill="var(--app-chart-investment)"
                   radius={[6, 6, 0, 0]}
                 />
                 <Bar

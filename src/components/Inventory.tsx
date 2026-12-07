@@ -78,6 +78,7 @@ interface NovoModalProps {
   onClose: () => void
   onSave: (item: Omit<Item, "id">) => boolean | Promise<boolean>
   item?: Item | null
+  darkMode: boolean
 }
 
 const VAZIO = {
@@ -165,7 +166,12 @@ function ProductField({
   )
 }
 
-function NovoModal({ onClose, onSave, item = null }: NovoModalProps) {
+function NovoModal({
+  onClose,
+  onSave,
+  item = null,
+  darkMode,
+}: NovoModalProps) {
   const [form, setForm] = useState({ ...VAZIO })
   const [imgPreview, setImgPreview] = useState("")
   const [erros, setErros] = useState<Record<string, string>>({})
@@ -308,6 +314,8 @@ function NovoModal({ onClose, onSave, item = null }: NovoModalProps) {
                     src={productPlaceholder(
                       form.nome || "Novo produto",
                       form.categoria,
+                      darkMode ? "#1E232D" : "#FDF4F6",
+                      darkMode,
                     )}
                     alt="Prévia padrão do produto"
                     className="w-full h-full object-cover"
@@ -683,7 +691,7 @@ function FiltrosPanel({
 
 // ─── Componente Principal ──────────────────────────────────────────────────
 
-export default function Estoque() {
+export default function Estoque({ darkMode }: { darkMode: boolean }) {
   const [itens, setItens] = useState<Item[]>([])
   const [loadError, setLoadError] = useState("")
   const [tab, setTab] = useState<Tab>("terrario")
@@ -1087,10 +1095,26 @@ export default function Estoque() {
               }}
               className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150"
               style={{
-                background: tab === id ? "white" : "transparent",
-                color: tab === id ? "#D66D81" : "#59595D",
+                background:
+                  tab === id
+                    ? darkMode
+                      ? "var(--app-card)"
+                      : "white"
+                    : "transparent",
+                color:
+                  tab === id
+                    ? darkMode
+                      ? "var(--app-accent)"
+                      : "#D66D81"
+                    : darkMode
+                      ? "var(--app-text-muted)"
+                      : "#59595D",
                 boxShadow:
-                  tab === id ? "0 1px 4px rgba(214,109,129,0.15)" : "none",
+                  tab === id
+                    ? darkMode
+                      ? "0 1px 4px rgba(0, 0, 0, 0.2)"
+                      : "0 1px 4px rgba(214,109,129,0.15)"
+                    : "none",
               }}
             >
               <Icon size={14} />
@@ -1132,13 +1156,29 @@ export default function Estoque() {
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all"
             style={{
               background:
-                mostrarFiltros || filtrosAtivos > 0 ? "#F9E8EC" : "white",
+                mostrarFiltros || filtrosAtivos > 0
+                  ? darkMode
+                    ? "var(--app-accent-soft)"
+                    : "#F9E8EC"
+                  : darkMode
+                    ? "var(--app-input)"
+                    : "white",
               border:
                 mostrarFiltros || filtrosAtivos > 0
-                  ? "1.5px solid #D66D81"
-                  : "1px solid rgba(252,211,217,0.5)",
+                  ? darkMode
+                    ? "1.5px solid var(--app-accent-border)"
+                    : "1.5px solid #D66D81"
+                  : darkMode
+                    ? "1px solid var(--app-border)"
+                    : "1px solid rgba(252,211,217,0.5)",
               color:
-                mostrarFiltros || filtrosAtivos > 0 ? "#D66D81" : "#454549",
+                mostrarFiltros || filtrosAtivos > 0
+                  ? darkMode
+                    ? "var(--app-accent)"
+                    : "#D66D81"
+                  : darkMode
+                    ? "var(--app-text-muted)"
+                    : "#454549",
             }}
           >
             <svg
@@ -1259,10 +1299,19 @@ export default function Estoque() {
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <img
-                          src={item.img}
+                          src={productImage(
+                            item.img,
+                            item.nome,
+                            item.categoria,
+                            undefined,
+                            darkMode ? "#1E232D" : "#FDF4F6",
+                            darkMode,
+                          )}
                           alt={item.nome}
                           className="w-9 h-9 rounded-xl object-cover flex-shrink-0"
-                          style={{ background: "#FDE0E2" }}
+                          style={{
+                            background: darkMode ? "#1E232D" : "#FDE0E2",
+                          }}
                         />
                         <span
                           className="font-medium whitespace-nowrap"
@@ -1394,10 +1443,19 @@ export default function Estoque() {
                   aria-expanded={aberto}
                 >
                   <img
-                    src={item.img}
+                    src={productImage(
+                      item.img,
+                      item.nome,
+                      item.categoria,
+                      undefined,
+                      darkMode ? "#1E232D" : "#FDF4F6",
+                      darkMode,
+                    )}
                     alt=""
                     className="w-10 h-10 rounded-xl object-cover flex-shrink-0"
-                    style={{ background: "#FDE0E2" }}
+                    style={{
+                      background: darkMode ? "#1E232D" : "#FDE0E2",
+                    }}
                   />
                   <span
                     className="flex-1 min-w-0 font-medium truncate"
@@ -1532,6 +1590,7 @@ export default function Estoque() {
       {mostrarModal && (
         <NovoModal
           item={produtoEmEdicao}
+          darkMode={darkMode}
           onClose={() => {
             setMostrarModal(false)
             setProdutoEmEdicao(null)
