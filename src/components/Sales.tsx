@@ -462,13 +462,15 @@ export default function Sales({
         }}
       >
         <div className="text-xs" style={{ color: "#59595D" }}>
-          Vendas realizadas hoje
+          {todaySales.count === 1
+            ? "Venda realizada hoje"
+            : "Vendas realizadas hoje"}
         </div>
         <div
           className="text-xl font-semibold mt-1"
           style={{ fontFamily: "var(--font-display)", color: "#1C1C1E" }}
         >
-          {todaySales.count} vendas · R${" "}
+          {todaySales.count} {todaySales.count === 1 ? "venda" : "vendas"} · R${" "}
           {todaySales.total.toLocaleString("pt-BR", {
             minimumFractionDigits: 2,
           })}

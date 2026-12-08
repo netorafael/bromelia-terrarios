@@ -7,13 +7,14 @@ import Sales from "./components/Sales"
 import SalesHistory from "./components/SalesHistory"
 import Analytics from "./components/Analytics"
 import SettingsView from "./components/SettingsView"
+import TeamAccess from "./components/TeamAccess"
 import WeeklyReport from "./components/WeeklyReport"
 import InviteAcceptance from "./components/InviteAcceptance"
 import Maintenance from "./components/Maintenance"
 import type { MaintenanceOrder } from "./lib/types"
 import { supabase } from "./lib/supabase"
 
-type View = "dashboard" | "inventory" | "sales" | "sales-history" | "maintenance" | "analytics" | "weekly-report" | "settings"
+type View = "dashboard" | "inventory" | "sales" | "sales-history" | "maintenance" | "analytics" | "weekly-report" | "team-access" | "settings"
 export type UserRole = "admin" | "seller"
 
 export default function App() {
@@ -208,6 +209,16 @@ export default function App() {
       case "settings":
         return role === "admin" ? (
           <SettingsView darkMode={darkMode} onDarkModeChange={setDarkMode} />
+        ) : (
+          <Sales
+            isAdmin={false}
+            darkMode={darkMode}
+            onViewHistory={() => setActiveView("sales-history")}
+          />
+        )
+      case "team-access":
+        return role === "admin" ? (
+          <TeamAccess />
         ) : (
           <Sales
             isAdmin={false}

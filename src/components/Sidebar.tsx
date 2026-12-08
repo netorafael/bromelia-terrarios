@@ -10,6 +10,7 @@ import {
   X,
   LogOut,
   Wrench,
+  Users,
 } from "lucide-react"
 import { useState } from "react"
 import type { UserRole } from "../App"
@@ -23,6 +24,7 @@ const navItems = [
   { id: "maintenance", label: "Manutenção", icon: Wrench },
   { id: "analytics", label: "Análises", icon: BarChart3 },
   { id: "weekly-report", label: "Relatório semanal", icon: FileBarChart },
+  { id: "team-access", label: "Equipe e Acesso", icon: Users },
   { id: "settings", label: "Configurações", icon: Settings },
 ]
 
