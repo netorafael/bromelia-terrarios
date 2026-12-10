@@ -17,11 +17,26 @@ import { supabase } from "./lib/supabase"
 type View = "dashboard" | "inventory" | "sales" | "sales-history" | "maintenance" | "analytics" | "weekly-report" | "team-access" | "settings"
 export type UserRole = "admin" | "seller"
 
+interface UserProfile {
+  firstName: string
+  lastName: string
+  displayName: string
+  email: string
+}
+
+interface AccessSession {
+  user: {
+    id: string
+    email?: string
+  }
+}
+
 export default function App() {
   const inviteToken = new URLSearchParams(window.location.search).get("invite")
   const [sessionReady, setSessionReady] = useState(false)
   const [loggedIn, setLoggedIn] = useState(false)
   const [role, setRole] = useState<UserRole | null>(null)
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null)
   const [storeId, setStoreId] = useState<string | null>(null)
   const [accessReady, setAccessReady] = useState(false)
   const [activeView, setActiveView] = useState<View>("dashboard")
@@ -39,26 +54,66 @@ export default function App() {
 
   useEffect(() => {
     let mounted = true
-    const loadAccess = async (session: { user: { id: string } } | null) => {
+    const loadAccess = async (session: AccessSession | null) => {
       if (!session) {
         if (mounted) {
           setRole(null)
+          setUserProfile(null)
           setStoreId(null)
           setLoggedIn(false)
           setAccessReady(true)
         }
         return
       }
-      await supabase.rpc("ensure_current_user_setup")
-      const { data: membership } = await supabase
-        .from("store_users")
-        .select("role, store_id")
-        .eq("user_id", session.user.id)
-        .limit(1)
-        .maybeSingle()
+      const { error: setupError } = await supabase.rpc(
+        "ensure_current_user_setup",
+      )
+      if (setupError) {
+        console.error(
+          "Não foi possível carregar o perfil do usuário:",
+          setupError,
+        )
+      }
+      const [membershipResult, profileResult] = await Promise.all([
+        supabase
+          .from("store_users")
+          .select("role, store_id")
+          .eq("user_id", session.user.id)
+          .limit(1)
+          .maybeSingle(),
+        supabase
+          .from("users")
+          .select("first_name, last_name, display_name, email")
+          .eq("id", session.user.id)
+          .maybeSingle(),
+      ])
+      if (membershipResult.error) {
+        console.error(
+          "Não foi possível carregar o acesso do usuário:",
+          membershipResult.error,
+        )
+      }
+      if (profileResult.error) {
+        console.error(
+          "Não foi possível carregar os dados do perfil:",
+          profileResult.error,
+        )
+      }
       if (mounted) {
-        setRole(membership?.role as UserRole | null ?? null)
-        setStoreId(membership?.store_id ?? null)
+        const profile = profileResult.data
+        const firstName = profile?.first_name?.trim() ?? ""
+        const lastName = profile?.last_name?.trim() ?? ""
+        setRole(membershipResult.data?.role as UserRole | null ?? null)
+        setUserProfile({
+          firstName,
+          lastName,
+          displayName:
+            profile?.display_name?.trim() ||
+            session.user.email?.split("@")[0] ||
+            "Usuário",
+          email: profile?.email || session.user.email || "",
+        })
+        setStoreId(membershipResult.data?.store_id ?? null)
         setLoggedIn(true)
         setAccessReady(true)
       }
@@ -121,6 +176,14 @@ export default function App() {
       </div>
     )
   }
+
+  const userName =
+    [userProfile?.firstName, userProfile?.lastName]
+      .filter((name): name is string => Boolean(name))
+      .join(" ") ||
+    userProfile?.displayName ||
+    userProfile?.email.split("@")[0] ||
+    "Usuário"
 
   const renderView = () => {
     switch (activeView) {
@@ -237,6 +300,8 @@ export default function App() {
       <Sidebar
         activeView={activeView}
         role={role}
+        userName={userName}
+        userEmail={userProfile?.email ?? ""}
         setActiveView={(v) => setActiveView(v as View)}
         mobileOpen={mobileOpen}
         setMobileOpen={setMobileOpen}

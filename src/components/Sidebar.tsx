@@ -25,12 +25,13 @@ const navItems = [
   { id: "analytics", label: "Análises", icon: BarChart3 },
   { id: "weekly-report", label: "Relatório semanal", icon: FileBarChart },
   { id: "team-access", label: "Equipe e Acesso", icon: Users },
-  { id: "settings", label: "Configurações", icon: Settings },
 ]
 
 interface SidebarProps {
   activeView: string
   role: UserRole
+  userName: string
+  userEmail: string
   setActiveView: (view: string) => void
   mobileOpen: boolean
   setMobileOpen: (open: boolean) => void
@@ -42,6 +43,8 @@ interface SidebarProps {
 export default function Sidebar({
   activeView,
   role,
+  userName,
+  userEmail,
   setActiveView,
   mobileOpen,
   setMobileOpen,
@@ -50,6 +53,15 @@ export default function Sidebar({
   onDarkModeChange,
 }: SidebarProps) {
   const [confirmLogout, setConfirmLogout] = useState(false)
+  const nameParts = userName.trim().split(/\s+/).filter(Boolean)
+  const initials =
+    nameParts.length > 1
+      ? nameParts
+          .slice(0, 2)
+          .map((part) => part[0])
+          .join("")
+      : (nameParts[0] ?? "U").slice(0, 2)
+
   const handleNav = (id: string) => {
     setActiveView(id)
     setMobileOpen(false)
@@ -153,27 +165,50 @@ export default function Sidebar({
           className="px-4 py-5 border-t space-y-3"
           style={{ borderColor: "rgba(252, 211, 217, 0.4)" }}
         >
-          <div className="flex items-center gap-3 px-2">
-            <div
-              className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold flex-shrink-0"
-              style={{ background: "#FDE0E2", color: "#D66D81" }}
-            >
-              AD
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="text-sm font-medium" style={{ color: "#1C1C1E" }}>
-                {role === "admin" ? "Administrador" : "Vendedor"}
-              </div>
-              <div className="text-xs truncate" style={{ color: "#59595D" }}>
-                Loja Principal
-              </div>
-            </div>
-          </div>
           <ThemeSwitch
             darkMode={darkMode}
             onToggle={() => onDarkModeChange(!darkMode)}
             className="px-2"
           />
+          {role === "admin" && (
+            <button
+              onClick={() => handleNav("settings")}
+              className="liquid-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-150 text-left"
+              data-active={activeView === "settings"}
+              aria-current={activeView === "settings" ? "page" : undefined}
+              style={{
+                background:
+                  activeView === "settings" ? "#F9E8EC" : "transparent",
+                color: activeView === "settings" ? "#D66D81" : "#454549",
+                fontWeight: activeView === "settings" ? 500 : 400,
+              }}
+            >
+              <Settings
+                size={18}
+                strokeWidth={activeView === "settings" ? 2 : 1.5}
+              />
+              Configurações
+            </button>
+          )}
+          <div className="flex items-center gap-3 px-2">
+            <div
+              className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold flex-shrink-0"
+              style={{ background: "#FDE0E2", color: "#D66D81" }}
+            >
+              {initials.toUpperCase()}
+            </div>
+            <div className="flex-1 min-w-0">
+              <div
+                className="text-sm font-medium truncate"
+                style={{ color: "#1C1C1E" }}
+              >
+                {userName}
+              </div>
+              <div className="text-xs truncate" style={{ color: "#59595D" }}>
+                {userEmail}
+              </div>
+            </div>
+          </div>
           <button
             onClick={() => setConfirmLogout(true)}
             className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-sm transition-colors hover:bg-pink-50"

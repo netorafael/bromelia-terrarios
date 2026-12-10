@@ -5,6 +5,10 @@ import { Leaf, AlertCircle } from "lucide-react"
 import { supabase } from "../lib/supabase"
 
 export default function InviteAcceptance({ token }: { token: string }) {
+  const [firstName, setFirstName] = useState("")
+
+  const [lastName, setLastName] = useState("")
+
   const [email, setEmail] = useState("")
 
   const [password, setPassword] = useState("")
@@ -32,6 +36,12 @@ export default function InviteAcceptance({ token }: { token: string }) {
       return
     }
 
+    if (!firstName.trim() || !lastName.trim()) {
+      setError("Informe seu nome e sobrenome.")
+
+      return
+    }
+
     setLoading(true)
 
     const { error: signUpError } = await supabase.auth.signUp({
@@ -40,7 +50,12 @@ export default function InviteAcceptance({ token }: { token: string }) {
       password,
 
       options: {
-        data: { invite_token: token, display_name: email.trim().split("@")[0] },
+        data: {
+          invite_token: token,
+          first_name: firstName.trim(),
+          last_name: lastName.trim(),
+          display_name: `${firstName.trim()} ${lastName.trim()}`,
+        },
       },
     })
 
@@ -93,6 +108,40 @@ export default function InviteAcceptance({ token }: { token: string }) {
           </p>
         </div>
         <form onSubmit={submit} className="space-y-4">
+          <div className="grid grid-cols-2 gap-3">
+            <label className="space-y-1">
+              <span className="sr-only">Nome</span>
+              <input
+                required
+                type="text"
+                autoComplete="given-name"
+                placeholder="Nome"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl text-sm outline-none"
+                style={{
+                  background: "var(--app-input-muted)",
+                  border: "1px solid #E5E7EB",
+                }}
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="sr-only">Sobrenome</span>
+              <input
+                required
+                type="text"
+                autoComplete="family-name"
+                placeholder="Sobrenome"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl text-sm outline-none"
+                style={{
+                  background: "var(--app-input-muted)",
+                  border: "1px solid #E5E7EB",
+                }}
+              />
+            </label>
+          </div>
           <input
             required
             type="email"

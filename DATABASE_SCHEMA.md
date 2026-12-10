@@ -139,6 +139,8 @@ Dados cadastrais exibidos em Configurações.
 |---|---|---|
 | `id` | `uuid` | PK |
 | `username` | `varchar(80)` | Único, obrigatório |
+| `first_name` | `varchar(80)` | Nome informado no cadastro |
+| `last_name` | `varchar(120)` | Sobrenome informado no cadastro |
 | `display_name` | `varchar(120)` | Obrigatório |
 | `email` | `varchar(254)` | Único, opcional |
 | `password_hash` | `text` | Obrigatório |
